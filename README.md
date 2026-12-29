@@ -9,9 +9,7 @@ puis utilisées dans une **blockchain pédagogique** à transactions signées. *
 > de sécurité. **E** : évaluation des performances. Les bibliothèques ne servent que de **référence et de comparaison** : les
 > signatures de la blockchain sont celles de `crypto_layer/`.
 
-> **Avertissement de sécurité.** `crypto_layer/` est un code **pédagogique**. Il n'est ni audité, ni à
-> temps constant : **ne l'utilisez jamais pour protéger de vraies données**. Pour un usage réel,
-> utilisez la bibliothèque `cryptography` (voir `reference/`). Le menu n'est **pas** un coffre-fort de clés.
+
 
 ## Objectifs
 
@@ -62,8 +60,6 @@ Crypto_Project/
 └── README.md
 ```
 
-Le dossier s'appelle `crypto_layer` (et non `cryptography`) pour ne pas entrer en conflit avec la
-bibliothèque du même nom.
 
 ## Rôle de chaque fichier
 
@@ -135,7 +131,7 @@ tools/mutation_test_blockchain.py   # test de mutation de la partie C et de l'in
 - **Clés privées** : jamais stockées dans les transactions, blocs ou fichiers de la chaîne, jamais
   affichées par la démonstration.
 
-### Limites de sécurité de la partie C (à lire)
+### Limites de sécurité de la partie C 
 
 Cette blockchain est **purement pédagogique, jamais pour de vrais fonds**. En particulier :
 - **PoW simplifiée** : difficulté fixe, un seul mineur, pas de règle de la chaîne la plus longue, pas de
@@ -179,10 +175,8 @@ Contenu des sous-menus (numérotation **locale**) :
 | 4. Évaluation des performances | 1 Mesures rapides · 2 Mesures complètes · 3 Comparaison des performances · 4 Tailles des clés et signatures · 5 Débit de validation de la blockchain |
 | 5. Paramètres et informations | 1 Afficher temporairement les clés privées · 2 Informations sur le projet · 3 Informations sur l'environnement et les bibliothèques |
 
-L'ancienne rubrique « Transactions signées » n'existe plus au niveau principal : ses fonctions (créer/signer, vérifier,
-historique) sont fusionnées avec « Effectuer des transactions » dans **Gestion des transactions** (une seule fonction de
-création/signature, aucun doublon). La couche cryptographique (menu 1) est **accessible sans créer de blockchain** :
-clés, signatures et vérifications fonctionnent dès le lancement.
+
+
 
 Dans ce README, « option N » est le numéro de référence (registre interne `menus.ACTIONS`, 1 à 31) d'une fonction ;
 à l'écran, on la retrouve par « partie » puis « numéro local » (ex. option 14 « Miner un bloc » = menu 2, entrée 5 ; option 8 « Vérifier une transaction » = menu 2, entrée 4, sous-entrée 2).
@@ -531,4 +525,4 @@ Résultats réellement obtenus pour cette version (Linux, Python 3.13.18) :
 | Option 23 (profil complet) | exécutée ; résultats dans la partie E ci-dessus |
 | Installation dans un environnement virtuel vierge | voir le rapport de livraison |
 
-Ces résultats datent de la livraison : relancez les commandes pour les reproduire sur votre machine.
+
