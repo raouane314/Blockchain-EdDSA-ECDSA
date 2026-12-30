@@ -131,33 +131,7 @@ tools/mutation_test_blockchain.py   # test de mutation de la partie C et de l'in
 - **Clés privées** : jamais stockées dans les transactions, blocs ou fichiers de la chaîne, jamais
   affichées par la démonstration.
 
-### Périmètre et limites de l'implémentation
 
-Cette application est un prototype pédagogique destiné à
-l'étude des signatures ECDSA et EdDSA et à leur intégration
-dans une blockchain expérimentale. Elle ne constitue pas
-une solution destinée à gérer de véritables fonds.
-
-Les principales limites de l'implémentation sont les suivantes :
-
-- **Consensus :** le mécanisme PoW est simplifié et ne prend pas
-  en charge un réseau distribué, les forks ou la règle de la
-  chaîne la plus longue.
-
-- **Persistance :** la mempool n'est pas conservée après
-  l'arrêt de l'application.
-
-- **Intégrité initiale :** la vérification du Genesis repose
-  sur la connaissance de son empreinte de référence.
-
-- **Implémentation cryptographique :** les primitives développées
-  dans `crypto_layer/` ne garantissent pas une exécution à
-  temps constant et ne sont donc pas destinées à un usage
-  cryptographique en production.
-
-Ces limites définissent le périmètre pédagogique du projet
-et constituent des pistes d'amélioration pour une éventuelle
-version distribuée et renforcée.
 
 
 Cette blockchain est **purement pédagogique, jamais pour de vrais fonds**. En particulier :
@@ -168,7 +142,7 @@ Cette blockchain est **purement pédagogique, jamais pour de vrais fonds**. En p
 - La mempool n'est pas sauvegardée ; elle revérifie les signatures à chaque ajout (lent si elle est grande).
 - La confiance repose sur le hash du Genesis (`genesis_hash`) : il faut le connaître pour détecter un
   Genesis remplacé en bloc.
-- Les primitives de `crypto_layer/` ne sont pas à temps constant (voir « Limites connues »).
+- Les primitives de `crypto_layer/` ne sont pas à temps constant .
 
 ## Application interactive (menu unique)
 
@@ -514,29 +488,33 @@ Mesure réelle, complète, sur la machine de développement (machine virtuelle L
 - **Pas de dépendance cachée** : le from scratch n'utilise pas `pow(a, -1, n)`, `math.gcd` ni
   `cryptography` ; ces fonctions n'apparaissent que dans les tests, comme oracles de comparaison.
 
-## Limites connues de l'implémentation pédagogique
+### Périmètre et limites de l'implémentation
 
-**À ne pas utiliser en production.**
+Cette application est un prototype pédagogique destiné à
+l'étude des signatures ECDSA et EdDSA et à leur intégration
+dans une blockchain expérimentale. Elle ne constitue pas
+une solution destinée à gérer de véritables fonds.
 
-- **Pas de temps constant** : branches et durées dépendant du secret (Double-and-Add, Euclide
-  étendu pour l'inversion, comparaisons d'entiers). Vulnérable aux attaques par canaux auxiliaires
-  (temps d'exécution, cache). Ce n'est pas démontré constant, et c'est faux dans l'implémentation actuelle.
-- Les secrets ne sont pas effacés de la mémoire (impossible de façon fiable en Python).
-- Aucun audit de sécurité externe ; pas de protection contre les attaques par injection de fautes.
-- Performances : jacobien + Shamir + table pour G (ECDSA) et table pour B (Ed25519), mais toujours
-  des entiers Python (pas de fenêtrage, pas d'endomorphisme GLV, Ed25519 `k·A` sans optimisation).
-- Ed25519 « pur » uniquement (pas Ed25519ctx ni Ed25519ph). Le mode strict est plus sévère que la RFC
-  (voir plus haut).
-- Le hash est fixé : SHA-256 pour ECDSA, SHA-512 pour Ed25519.
-- Les fichiers de `tests/data/` portent des en-têtes indiquant leur origine (suite de référence
-  Ed25519 de Bernstein et al. ; jeu de vecteurs ECDSA du projet `cryptography`). Leur provenance n'a pas
-  pu être revérifiée en ligne ; en revanche leur **validité mathématique est vérifiée par les tests**
-  eux-mêmes (une signature Ed25519 déterministe doit être reproduite à l'octet près ; une signature ECDSA
-  doit se vérifier avec Q = d·G).
-- Le test de mutation ne couvre pas tout : 1 des 48 mutants survit car il est **équivalent**
-  (le comportement observable est identique, la vérification redondante étant rattrapée plus loin).
-- Testé sous **Python 3.13 / Linux** ; non testé sous Windows ou macOS par l'auteur (le code n'utilise
-  aucune fonction spécifique à un système, et `main.py` force l'UTF-8 pour l'affichage ; le lancement a été testé en simulant une console non UTF-8).
+Les principales limites de l'implémentation sont les suivantes :
+
+- **Consensus :** le mécanisme PoW est simplifié et ne prend pas
+  en charge un réseau distribué, les forks ou la règle de la
+  chaîne la plus longue.
+
+- **Persistance :** la mempool n'est pas conservée après
+  l'arrêt de l'application.
+
+- **Intégrité initiale :** la vérification du Genesis repose
+  sur la connaissance de son empreinte de référence.
+
+- **Implémentation cryptographique :** les primitives développées
+  dans `crypto_layer/` ne garantissent pas une exécution à
+  temps constant et ne sont donc pas destinées à un usage
+  cryptographique en production.
+
+Ces limites définissent le périmètre pédagogique du projet
+et constituent des pistes d'amélioration pour une éventuelle
+version distribuée et renforcée.
 
 ## Résultats de validation
 
