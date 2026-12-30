@@ -1,15 +1,13 @@
 # Crypto_Project — ECDSA / Ed25519 et blockchain pédagogique à transactions signées
 
 Projet universitaire en Python (ARMO — M1 SSI) : signatures numériques **ECDSA** (courbe secp256k1) et **EdDSA / Ed25519**
-écrites *from scratch* à des fins pédagogiques, comparées à la bibliothèque [`cryptography`](https://cryptography.io),
+écrites _from scratch_ à des fins pédagogiques, comparées à la bibliothèque [`cryptography`](https://cryptography.io),
 puis utilisées dans une **blockchain pédagogique** à transactions signées. **Un seul point d'entrée : `python main.py`.**
 
-> **Périmètre.** **A** : arithmétique modulaire, courbes, ECDSA, Ed25519 *from scratch* (`crypto_layer/`). **B** : transactions
+> **Périmètre.** **A** : arithmétique modulaire, courbes, ECDSA, Ed25519 _from scratch_ (`crypto_layer/`). **B** : transactions
 > signées, bibliothèque de référence (`reference/`), tests, benchmarks. **C** : blockchain (`blockchain/`). **D** : démonstrations
 > de sécurité. **E** : évaluation des performances. Les bibliothèques ne servent que de **référence et de comparaison** : les
 > signatures de la blockchain sont celles de `crypto_layer/`.
-
-
 
 ## Objectifs
 
@@ -17,7 +15,7 @@ puis utilisées dans une **blockchain pédagogique** à transactions signées. *
 2. Respecter **RFC 6979** (nonce ECDSA déterministe) et **RFC 8032** (Ed25519).
 3. Valider l'implémentation : vecteurs de test officiels, compatibilité croisée avec la
    bibliothèque, tests négatifs (messages modifiés, signatures falsifiées, clés incorrectes) et
-   *test de mutation* pour vérifier que les tests détectent réellement les erreurs.
+   _test de mutation_ pour vérifier que les tests détectent réellement les erreurs.
 4. Comparer performances, tailles de clés et de signatures.
 
 ## Architecture
@@ -60,25 +58,24 @@ Crypto_Project/
 └── README.md
 ```
 
-
 ## Rôle de chaque fichier
 
-| Fichier | Rôle |
-|---|---|
-| `crypto_layer/modular_arithmetic.py` | Addition, soustraction, multiplication, division modulaires ; exponentiation rapide (square-and-multiply) ; PGCD ; Euclide étendu ; inverse modulaire. Validation des entrées, exception `ModularInverseError` si l'inverse n'existe pas. |
-| `crypto_layer/elliptic_curve.py` | Classe générique `WeierstrassCurve(p, a, b)` (secp256k1 = une instance) : appartenance, addition, doublement, opposé, multiplication scalaire (affine de référence, jacobienne, Shamir `u1·P1 + u2·P2`, table de 2^i·G), cas particuliers (infini, points opposés, y = 0, coordonnées invalides → `InvalidPointError`, courbe singulière → `InvalidCurveError`). Le point à l'infini est `None`. Les fonctions du module (`point_add`, `scalar_mult`…) restent l'API secp256k1. |
-| `crypto_layer/ecdsa.py` | Clés, SHA-256, nonce RFC 6979 (HMAC-SHA-256), signature `(r, s)` avec low-S, vérification stricte (bornes de r et s, validation de la clé publique), encodages de clé SEC1 et de signature r‖s / DER. |
-| `crypto_layer/eddsa.py` | Ed25519 : paramètres, addition de points complète (coordonnées étendues), doublement dédié, multiplication scalaire, `base_mult` (table de 2^i·B), conversions affine ↔ étendu, clamping, nonce déterministe, compression/décompression des points, signature, vérification (contrôle de S < L, de l'encodage des points et des points d'ordre faible). |
-| `reference/ecdsa_reference.py` | ECDSA via `cryptography` : clés, signature/vérification (DER, nonce RFC 6979 si disponible), import/export PEM et SEC1. |
-| `reference/eddsa_reference.py` | Ed25519 via `cryptography` : clés, signature/vérification, import/export brut et PEM. |
-| `benchmarks/benchmark.py` | Mesures de temps (moyenne, médiane, écart-type, minimum), tailles, rapports, et `compare_implementations()` : contrôles de conformité scratch ↔ bibliothèque. |
-| `tools/mutation_test.py` | Injecte 48 bugs (formules affines et jacobiennes, Shamir, tables de base, Ed25519, module de courbes du menu), un par un, dans une copie du projet et vérifie que les tests échouent. |
-| `main.py` | Point d'entrée unique (arguments `--difficulty`, `--auto`), force l'UTF-8 sous Windows. |
-| `cli/menus.py` | Menu principal A–F piloté par des données (une option = une vraie fonction). |
-| `cli/secrets.py` | Visibilité des secrets (option 27) : avertissement, confirmation, consultation temporaire. |
-| `cli/crypto_modes.py`, `cli/tx_modes.py`, `cli/chain_modes.py`, `cli/info.py` | Options 1 et 2–6, 7–9, 11–16, 28–29. |
-| `cli/curve_modes.py` | Option 30, « Opérations sur les courbes elliptiques » : saisie de la courbe, des points et du scalaire, puis toutes les opérations applicables en une seule exécution (voir ci-dessous). |
-| `cli/security_demos.py`, `cli/performance.py` | Partie D (options 17–21) et partie E (options 22–26). |
+| Fichier                                                                       | Rôle                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `crypto_layer/modular_arithmetic.py`                                          | Addition, soustraction, multiplication, division modulaires ; exponentiation rapide (square-and-multiply) ; PGCD ; Euclide étendu ; inverse modulaire. Validation des entrées, exception `ModularInverseError` si l'inverse n'existe pas.                                                                                                                                                                                                                                       |
+| `crypto_layer/elliptic_curve.py`                                              | Classe générique `WeierstrassCurve(p, a, b)` (secp256k1 = une instance) : appartenance, addition, doublement, opposé, multiplication scalaire (affine de référence, jacobienne, Shamir `u1·P1 + u2·P2`, table de 2^i·G), cas particuliers (infini, points opposés, y = 0, coordonnées invalides → `InvalidPointError`, courbe singulière → `InvalidCurveError`). Le point à l'infini est `None`. Les fonctions du module (`point_add`, `scalar_mult`…) restent l'API secp256k1. |
+| `crypto_layer/ecdsa.py`                                                       | Clés, SHA-256, nonce RFC 6979 (HMAC-SHA-256), signature `(r, s)` avec low-S, vérification stricte (bornes de r et s, validation de la clé publique), encodages de clé SEC1 et de signature r‖s / DER.                                                                                                                                                                                                                                                                           |
+| `crypto_layer/eddsa.py`                                                       | Ed25519 : paramètres, addition de points complète (coordonnées étendues), doublement dédié, multiplication scalaire, `base_mult` (table de 2^i·B), conversions affine ↔ étendu, clamping, nonce déterministe, compression/décompression des points, signature, vérification (contrôle de S < L, de l'encodage des points et des points d'ordre faible).                                                                                                                         |
+| `reference/ecdsa_reference.py`                                                | ECDSA via `cryptography` : clés, signature/vérification (DER, nonce RFC 6979 si disponible), import/export PEM et SEC1.                                                                                                                                                                                                                                                                                                                                                         |
+| `reference/eddsa_reference.py`                                                | Ed25519 via `cryptography` : clés, signature/vérification, import/export brut et PEM.                                                                                                                                                                                                                                                                                                                                                                                           |
+| `benchmarks/benchmark.py`                                                     | Mesures de temps (moyenne, médiane, écart-type, minimum), tailles, rapports, et `compare_implementations()` : contrôles de conformité scratch ↔ bibliothèque.                                                                                                                                                                                                                                                                                                                   |
+| `tools/mutation_test.py`                                                      | Injecte 48 bugs (formules affines et jacobiennes, Shamir, tables de base, Ed25519, module de courbes du menu), un par un, dans une copie du projet et vérifie que les tests échouent.                                                                                                                                                                                                                                                                                           |
+| `main.py`                                                                     | Point d'entrée unique (arguments `--difficulty`, `--auto`), force l'UTF-8 sous Windows.                                                                                                                                                                                                                                                                                                                                                                                         |
+| `cli/menus.py`                                                                | Menu principal A–F piloté par des données (une option = une vraie fonction).                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `cli/secrets.py`                                                              | Visibilité des secrets (option 27) : avertissement, confirmation, consultation temporaire.                                                                                                                                                                                                                                                                                                                                                                                      |
+| `cli/crypto_modes.py`, `cli/tx_modes.py`, `cli/chain_modes.py`, `cli/info.py` | Options 1 et 2–6, 7–9, 11–16, 28–29.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `cli/curve_modes.py`                                                          | Option 30, « Opérations sur les courbes elliptiques » : saisie de la courbe, des points et du scalaire, puis toutes les opérations applicables en une seule exécution (voir ci-dessous).                                                                                                                                                                                                                                                                                        |
+| `cli/security_demos.py`, `cli/performance.py`                                 | Partie D (options 17–21) et partie E (options 22–26).                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 ## Partie C — Blockchain avec transactions signées ECDSA et EdDSA
 
@@ -107,11 +104,11 @@ tools/mutation_test_blockchain.py   # test de mutation de la partie C et de l'in
 - **Adresse** = SHA-256(`"TYPE:"` + octets de la clé publique), 64 hex minuscules. `sender` d'une
   transaction = clé publique en hexadécimal (ECDSA : 33 octets SEC1 compressé ; EdDSA : 32 octets
   RFC 8032) ; `recipient` = adresse.
-- **Nonce de compte** : commence à **0**. Une transaction doit porter *exactement* le nonce courant du
+- **Nonce de compte** : commence à **0**. Une transaction doit porter _exactement_ le nonce courant du
   compte, qui augmente de 1 à chaque transaction confirmée. Les erreurs distinguent « nonce déjà
   consommé » (rejeu / double dépense) et « trou dans la séquence ».
 - **Message signé** = préfixe de domaine + JSON canonique de `{version, sender, recipient, amount,
-  nonce, timestamp, signature_type}`. La signature n'en fait pas partie ; `signature_type` en fait
+nonce, timestamp, signature_type}`. La signature n'en fait pas partie ; `signature_type` en fait
   partie. **TX_ID** = SHA-256 de tous les champs, signature comprise.
 - **chain_id (optionnel, anti-rejeu inter-chaînes)** : identifiant de chaîne = hash du Genesis. S'il est présent, il fait partie du message signé ; une chaîne le refuse s'il diffère du sien, et `enforce_chain_id=True` l'exige. Absent, le message signé est **identique** à l'ancien format (signatures et TX_ID inchangés). Les transactions créées par le menu portent toujours le `chain_id`.
 - **Anti-malléabilité** : hexadécimal strictement minuscule ; ECDSA exige low-S ; EdDSA en vérification
@@ -131,9 +128,36 @@ tools/mutation_test_blockchain.py   # test de mutation de la partie C et de l'in
 - **Clés privées** : jamais stockées dans les transactions, blocs ou fichiers de la chaîne, jamais
   affichées par la démonstration.
 
-### Limites de sécurité de la partie C 
+### Périmètre et limites de l'implémentation
+
+Cette application est un prototype pédagogique destiné à
+l'étude des signatures ECDSA et EdDSA et à leur intégration
+dans une blockchain expérimentale. Elle ne constitue pas
+une solution destinée à gérer de véritables fonds.
+
+Les principales limites de l'implémentation sont les suivantes :
+
+- **Consensus :** le mécanisme PoW est simplifié et ne prend pas
+  en charge un réseau distribué, les forks ou la règle de la
+  chaîne la plus longue.
+
+- **Persistance :** la mempool n'est pas conservée après
+  l'arrêt de l'application.
+
+- **Intégrité initiale :** la vérification du Genesis repose
+  sur la connaissance de son empreinte de référence.
+
+- **Implémentation cryptographique :** les primitives développées
+  dans `crypto_layer/` ne garantissent pas une exécution à
+  temps constant et ne sont donc pas destinées à un usage
+  cryptographique en production.
+
+Ces limites définissent le périmètre pédagogique du projet
+et constituent des pistes d'amélioration pour une éventuelle
+version distribuée et renforcée.
 
 Cette blockchain est **purement pédagogique, jamais pour de vrais fonds**. En particulier :
+
 - **PoW simplifiée** : difficulté fixe, un seul mineur, pas de règle de la chaîne la plus longue, pas de
   réseau, pas de consensus, pas de gestion des forks.
 - Rejeu inter-chaînes : une transaction signée **sans** `chain_id` reste rejouable sur une autre chaîne ayant les mêmes comptes. La protection existe (`chain_id` signé + `enforce_chain_id`) mais n'est active que si on l'utilise (le menu l'utilise).
@@ -167,42 +191,39 @@ repart de 1 ; `0` ramène au menu principal (et quitte depuis le menu principal)
 
 Contenu des sous-menus (numérotation **locale**) :
 
-| Menu principal | Sous-menu |
-|---|---|
-| 1. Couche cryptographique | 1 Arithmétique modulaire · 2 Opérations sur les courbes elliptiques · 3 Algorithmes cryptographiques (sous-menu à numéros 2 à 9 : ECDSA / secp256k1 : 2 Générer une paire de clés · 3 Signer · 4 Vérifier ; Ed25519 (EdDSA, RFC 8032) : 5 Générer · 6 Signer · 7 Vérifier ; ANALYSE : 8 Comparer scratch / bibliothèque · 9 Benchmarks) |
+| Menu principal                                 | Sous-menu                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Couche cryptographique                      | 1 Arithmétique modulaire · 2 Opérations sur les courbes elliptiques · 3 Algorithmes cryptographiques (sous-menu à numéros 2 à 9 : ECDSA / secp256k1 : 2 Générer une paire de clés · 3 Signer · 4 Vérifier ; Ed25519 (EdDSA, RFC 8032) : 5 Générer · 6 Signer · 7 Vérifier ; ANALYSE : 8 Comparer scratch / bibliothèque · 9 Benchmarks)                                                                                                                                |
 | 2. Gestion et expérimentation de la blockchain | 1 Démonstration automatique · 2 Créer une nouvelle blockchain · 3 Consulter les blockchains existantes · 4 Sélectionner une blockchain · 5 Gérer une blockchain (sous-menu « GESTION DE LA BLOCKCHAIN », BLOCKCHAIN ACTIVE : nom : 1 Consulter les comptes et les soldes · 2 Gestion des transactions (créer/signer/soumettre · vérifier · mempool · historique · rejeu) · 3 Miner un bloc · 4 Vérifier l'intégrité · 5 Exporter en JSON) · 6 Supprimer une blockchain |
-| 3. Démonstrations de sécurité | 1 Réutilisation du nonce ECDSA · 2 Biais du nonce ECDSA · 3 Malléabilité et Low-S · 4 Attaque par rejeu · 5 Sécurité du nonce EdDSA |
-| 4. Évaluation des performances | 1 Mesures rapides · 2 Mesures complètes · 3 Comparaison des performances · 4 Tailles des clés et signatures · 5 Débit de validation de la blockchain |
-| 5. Paramètres et informations | 1 Afficher temporairement les clés privées · 2 Informations sur le projet · 3 Informations sur l'environnement et les bibliothèques |
-
-
-
+| 3. Démonstrations de sécurité                  | 1 Réutilisation du nonce ECDSA · 2 Biais du nonce ECDSA · 3 Malléabilité et Low-S · 4 Attaque par rejeu · 5 Sécurité du nonce EdDSA                                                                                                                                                                                                                                                                                                                                    |
+| 4. Évaluation des performances                 | 1 Mesures rapides · 2 Mesures complètes · 3 Comparaison des performances · 4 Tailles des clés et signatures · 5 Débit de validation de la blockchain                                                                                                                                                                                                                                                                                                                   |
+| 5. Paramètres et informations                  | 1 Afficher temporairement les clés privées · 2 Informations sur le projet · 3 Informations sur l'environnement et les bibliothèques                                                                                                                                                                                                                                                                                                                                    |
 
 Dans ce README, « option N » est le numéro de référence (registre interne `menus.ACTIONS`, 1 à 31) d'une fonction ;
 à l'écran, on la retrouve par « partie » puis « numéro local » (ex. option 14 « Miner un bloc » = menu 2, entrée 5 ; option 8 « Vérifier une transaction » = menu 2, entrée 4, sous-entrée 2).
 
-| Option | Ce qu'elle fait |
-|---|---|
-| 1 | +, −, ×, aᵇ, pgcd, Bézout, a⁻¹, a / b modulo n |
-| 2, 5 | Générer une paire de clés ECDSA / Ed25519 : clé privée facultative (saisie masquée, 64 hex), Entrée = génération aléatoire ; affichage de la clé publique, de l'empreinte et de sa validité (les anciens sous-menus de gestion `mode_ecdsa_keys` / `mode_eddsa_keys` restent dans `cli/crypto_modes.py`) |
-| 3, 4, 6, 36 | Signer (3 ECDSA, 6 Ed25519 ; clés générées au besoin) et vérifier (4 ECDSA, 36 Ed25519) : message modifié, bit inversé, signature r‖s ou DER collée, clé publique collée. Signature mal formée, clé invalide : refus sans plantage |
-| 37 | Contrôles de conformité scratch ↔ bibliothèque et tailles |
-| 38 | Benchmarks : temps d'exécution (mesures rapides) |
-| 7 | Créer, signer **et soumettre** une transaction (avec `chain_id`) |
-| 8 | Vérifier une transaction (historique ou JSON d'export collé) avec l'implémentation du projet **et** la bibliothèque de référence ; altérations simulées sur une copie |
-| 9 | Historique (fiches verticales) : confirmée (bloc), en attente, refusée |
-| 10 | Scénario d'origine reproductible (chaîne isolée, clés fictives ; comptes **Yacine, Sara, Ahmed, Manel**, noms propres à cette démonstration) |
-| 11 | Création d'une **nouvelle** blockchain, **automatique** (2 à 10 comptes) ou **manuelle** (noms, algorithme, clé générée ou importée, soldes, difficulté), avec un nom unique. Une création n'écrase **jamais** une blockchain existante (10 blockchains au maximum) |
-| 12 | Comptes en **fiches verticales** (nom, algorithme, adresse et clé publique complètes, solde, nonce suivant) — **jamais de clé privée** |
-| 13 | Mempool (fiches verticales). Nonce automatique de la création = nonce confirmé + transactions en attente. Option 31 : test de rejeu |
-| 14 | Minage ; liste des transactions retirées de la mempool si elles sont devenues invalides |
-| 15 | Vérification complète depuis le Genesis ; test d'altération sur une **copie** |
-| 16 | Export JSON (confirmation avant écrasement, relecture et revalidation immédiates) |
-| 17–21 | Partie D |
-| 22–26 | Partie E |
-| 27 | Consultation temporaire des secrets (regroupés par blockchain) |
-| 32–35 | Consulter les blockchains (nom, comptes, blocs, en attente), sélectionner, gérer la blockchain active, supprimer (confirmation par saisie du nom exact) |
-| 28, 29 | Informations projet / environnement (Python, OS, versions, répétitions, date) |
+| Option      | Ce qu'elle fait                                                                                                                                                                                                                                                                                          |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1           | +, −, ×, aᵇ, pgcd, Bézout, a⁻¹, a / b modulo n                                                                                                                                                                                                                                                           |
+| 2, 5        | Générer une paire de clés ECDSA / Ed25519 : clé privée facultative (saisie masquée, 64 hex), Entrée = génération aléatoire ; affichage de la clé publique, de l'empreinte et de sa validité (les anciens sous-menus de gestion `mode_ecdsa_keys` / `mode_eddsa_keys` restent dans `cli/crypto_modes.py`) |
+| 3, 4, 6, 36 | Signer (3 ECDSA, 6 Ed25519 ; clés générées au besoin) et vérifier (4 ECDSA, 36 Ed25519) : message modifié, bit inversé, signature r‖s ou DER collée, clé publique collée. Signature mal formée, clé invalide : refus sans plantage                                                                       |
+| 37          | Contrôles de conformité scratch ↔ bibliothèque et tailles                                                                                                                                                                                                                                                |
+| 38          | Benchmarks : temps d'exécution (mesures rapides)                                                                                                                                                                                                                                                         |
+| 7           | Créer, signer **et soumettre** une transaction (avec `chain_id`)                                                                                                                                                                                                                                         |
+| 8           | Vérifier une transaction (historique ou JSON d'export collé) avec l'implémentation du projet **et** la bibliothèque de référence ; altérations simulées sur une copie                                                                                                                                    |
+| 9           | Historique (fiches verticales) : confirmée (bloc), en attente, refusée                                                                                                                                                                                                                                   |
+| 10          | Scénario d'origine reproductible (chaîne isolée, clés fictives ; comptes **Yacine, Sara, Ahmed, Manel**, noms propres à cette démonstration)                                                                                                                                                             |
+| 11          | Création d'une **nouvelle** blockchain, **automatique** (2 à 10 comptes) ou **manuelle** (noms, algorithme, clé générée ou importée, soldes, difficulté), avec un nom unique. Une création n'écrase **jamais** une blockchain existante (10 blockchains au maximum)                                      |
+| 12          | Comptes en **fiches verticales** (nom, algorithme, adresse et clé publique complètes, solde, nonce suivant) — **jamais de clé privée**                                                                                                                                                                   |
+| 13          | Mempool (fiches verticales). Nonce automatique de la création = nonce confirmé + transactions en attente. Option 31 : test de rejeu                                                                                                                                                                      |
+| 14          | Minage ; liste des transactions retirées de la mempool si elles sont devenues invalides                                                                                                                                                                                                                  |
+| 15          | Vérification complète depuis le Genesis ; test d'altération sur une **copie**                                                                                                                                                                                                                            |
+| 16          | Export JSON (confirmation avant écrasement, relecture et revalidation immédiates)                                                                                                                                                                                                                        |
+| 17–21       | Partie D                                                                                                                                                                                                                                                                                                 |
+| 22–26       | Partie E                                                                                                                                                                                                                                                                                                 |
+| 27          | Consultation temporaire des secrets (regroupés par blockchain)                                                                                                                                                                                                                                           |
+| 32–35       | Consulter les blockchains (nom, comptes, blocs, en attente), sélectionner, gérer la blockchain active, supprimer (confirmation par saisie du nom exact)                                                                                                                                                  |
+| 28, 29      | Informations projet / environnement (Python, OS, versions, répétitions, date)                                                                                                                                                                                                                            |
 
 ### Plusieurs blockchains indépendantes (partie 2)
 
@@ -229,16 +250,16 @@ est retiré avec la mention du motif ; pas de double dépense avec des fonds « 
 
 `Blockchain.save` / option 16. Les transactions exportées ont des noms explicites :
 
-| Champ | Contenu |
-|---|---|
-| `version` | version du format de transaction |
-| `tx_id` | SHA-256 du contenu complet (recalculé et **vérifié à l'import**) |
-| `sender_address` | adresse dérivée de la clé publique (vérifiée à l'import) |
-| `sender_public_key` | clé publique hex (ECDSA 33 octets compressé, EdDSA 32 octets) |
-| `recipient_address` | adresse du destinataire |
-| `amount`, `nonce`, `timestamp` | entiers |
-| `signature_type`, `signature` | `ECDSA` (r‖s brut, 64 octets) ou `EdDSA` (64 octets), hex minuscule |
-| `chain_id` | présent seulement si la transaction a été signée pour une chaîne |
+| Champ                          | Contenu                                                             |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `version`                      | version du format de transaction                                    |
+| `tx_id`                        | SHA-256 du contenu complet (recalculé et **vérifié à l'import**)    |
+| `sender_address`               | adresse dérivée de la clé publique (vérifiée à l'import)            |
+| `sender_public_key`            | clé publique hex (ECDSA 33 octets compressé, EdDSA 32 octets)       |
+| `recipient_address`            | adresse du destinataire                                             |
+| `amount`, `nonce`, `timestamp` | entiers                                                             |
+| `signature_type`, `signature`  | `ECDSA` (r‖s brut, 64 octets) ou `EdDSA` (64 octets), hex minuscule |
+| `chain_id`                     | présent seulement si la transaction a été signée pour une chaîne    |
 
 Le fichier contient aussi `chain_id`, `enforce_chain_id`, les allocations du Genesis et les blocs ; **ni clé privée ni mempool**.
 La sérialisation canonique signée (`sender`, `recipient`…) est **inchangée** : seule la forme d'export est explicite. Les
@@ -246,8 +267,8 @@ fichiers `armo-edu-chain/v1` restent lisibles.
 
 ### Couche cryptographique : trois modules
 
-Le menu 1 regroupe la couche cryptographique en **3 modules** : *Arithmétique modulaire* (inchangé),
-*Opérations sur les courbes elliptiques* (nouveau) et *Algorithmes cryptographiques* (sous-menu qui regroupe, sans
+Le menu 1 regroupe la couche cryptographique en **3 modules** : _Arithmétique modulaire_ (inchangé),
+_Opérations sur les courbes elliptiques_ (nouveau) et _Algorithmes cryptographiques_ (sous-menu qui regroupe, sans
 modification, les cinq fonctionnalités existantes : clés ECDSA, clés Ed25519, signature/vérification ECDSA et Ed25519,
 comparaison avec la bibliothèque). Ces cinq fonctions sont exactement celles de `cli/crypto_modes.py`.
 
@@ -260,27 +281,27 @@ fois (ancien résumé, conservé) · 7 Changer de courbe · 8 Démo k·G (voir c
 détaillé en trois étapes) ou la **vraie courbe** (coordonnées de 256 bits de P, Q et P + Q). On saisit deux entiers k ; le
 résultat est vérifié par P + Q = (k1 + k2)·G. Ce choix est indépendant de la courbe du menu.
 
-| | Courbe jouet | Étapes | Vraie courbe |
-|---|---|---|---|
-| ECDSA | y² = x³ + 2x + 2 mod 17, G = (5, 1), n = 19 | λ (corde ou tangente), x₃, y₃ | secp256k1 |
-| EdDSA | -x² + y² = 1 + 2x²y² mod 29, B = (2, 22), L = 7 | t = d·x₁·x₂·y₁·y₂, x₃, y₃ | Edwards25519 |
+|       | Courbe jouet                                    | Étapes                        | Vraie courbe |
+| ----- | ----------------------------------------------- | ----------------------------- | ------------ |
+| ECDSA | y² = x³ + 2x + 2 mod 17, G = (5, 1), n = 19     | λ (corde ou tangente), x₃, y₃ | secp256k1    |
+| EdDSA | -x² + y² = 1 + 2x²y² mod 29, B = (2, 22), L = 7 | t = d·x₁·x₂·y₁·y₂, x₃, y₃     | Edwards25519 |
 
 Exemples avec k = 2 et k = 3 : (6, 3) + (10, 6) = (9, 16) = 5·G ; (20, 19) + (18, 3) = (9, 19) = 5·B.
 
 **Démo k·G** (entrée 8) : Double-and-Add bit par bit sur la courbe jouet de Weierstrass ; sur secp256k1, résultat et nombre
 de doublements et d'additions. Le premier bit initialise R = G et ne compte pas comme une opération.
 
-* **Petites courbes (p < 2^64)** (proposées dans le menu uniquement par les entrées 2 et 8) : présentation par étapes, en décimal, calculée à partir des valeurs saisies : étape 1
+- **Petites courbes (p < 2^64)** (proposées dans le menu uniquement par les entrées 2 et 8) : présentation par étapes, en décimal, calculée à partir des valeurs saisies : étape 1
   pente λ (numérateur, dénominateur, inverse modulaire, λ), étape 2 x3, étape 3 y3, résultat, vérification. Le doublement
   utilise λ = (3x² + a)/(2y) ; la multiplication scalaire détaille le Double-and-Add.
-* **Grandes courbes (secp256k1, Ed25519)** : coordonnées **complètes** en hexadécimal (`0x` + 64 chiffres), résultats finaux
+- **Grandes courbes (secp256k1, Ed25519)** : coordonnées **complètes** en hexadécimal (`0x` + 64 chiffres), résultats finaux
   et vérification « P + Q = (k1 + k2)·G » réellement calculée.
-* **Vérifications** : « CORRECT » n'est affiché que si les contrôles ont réussi (étapes recalculées = bibliothèque ; résultat sur
+- **Vérifications** : « CORRECT » n'est affiché que si les contrôles ont réussi (étapes recalculées = bibliothèque ; résultat sur
   la courbe ; Double-and-Add affine de référence ; multiplication à base fixe ; additions successives pour les petites courbes).
-* **Cas particuliers** : point hors courbe, coordonnées invalides ou hors [0, p−1], point à l'infini (`O`), points opposés,
+- **Cas particuliers** : point hors courbe, coordonnées invalides ou hors [0, p−1], point à l'infini (`O`), points opposés,
   doublement avec y = 0, scalaire nul ou négatif, multiple de l'ordre, inverse modulaire inexistant : message clair,
   « Opération NON EFFECTUÉE » si aucun calcul n'a eu lieu, jamais de plantage.
-* **Chaque famille utilise ses propres formules** : Weierstrass (opposé (x, −y), neutre = point à l'infini) ; Edwards tordue
+- **Chaque famille utilise ses propres formules** : Weierstrass (opposé (x, −y), neutre = point à l'infini) ; Edwards tordue
   pour Ed25519 (opposé (−x, y), neutre (0, 1), addition unifiée) : jamais de formule de Weierstrass sur Ed25519.
 
 ```
@@ -334,15 +355,14 @@ Méthodologie (corrigée suite à une anomalie observée : scénario mixte plus 
 Environnement : Linux 6.18 x86_64 (conteneur cloud), Python 3.13.18, `cryptography` 51.0.1, 15 tours, 3 échauffements. **Ces valeurs sont celles d'UNE exécution sur UNE machine ; relancez l'option 23 pour obtenir les vôtres.**
 
 | Scénario (20 tx) | Moyenne ms | Médiane ms | Écart-type | tx/s (médiane) |
-|---|---|---|---|---|
-| ECDSA seul | 57.8 | 57.7 | 0.6 | 346.7 |
-| EdDSA seul | 68.1 | 67.9 | 0.7 | 294.4 |
-| Mixte (10 + 10) | 63.2 | 62.9 | 1.2 | 318.1 |
+| ---------------- | ---------- | ---------- | ---------- | -------------- |
+| ECDSA seul       | 57.8       | 57.7       | 0.6        | 346.7          |
+| EdDSA seul       | 68.1       | 67.9       | 0.7        | 294.4          |
+| Mixte (10 + 10)  | 63.2       | 62.9       | 1.2        | 318.1          |
 
 Contrôles d'équité réussis ; médiane mixte 62.9 ms contre 62.8 ms attendus (écart 0,1 %). Le programme a signalé 1 valeur aberrante (EdDSA seul) et 2 (mixte), conservées dans les statistiques. Avec l'arithmétique optimisée, **ECDSA seul est ici un peu plus rapide qu'EdDSA seul** (l'inverse de la version précédente, où ECDSA affine était ~6 fois plus lent) : la conclusion automatique suit les mesures, aucun sens n'est figé. Primitives (moyennes, ms, voir `benchmarks/benchmark.py`) : ECDSA scratch 0.55 / 0.61 / 1.77 (KeyGen / Sign / Verify), Ed25519 scratch 0.50 / 0.94 / 2.13, bibliothèque ECDSA 0.27 / 0.27 / 0.26, bibliothèque Ed25519 0.028 / 0.027 / 0.088.
 
 **À propos de l'anomalie signalée (mixte plus rapide qu'EdDSA seul).** Elle **n'a pas pu être reproduite** ici, ni avec l'ancien protocole (ordre fixe, 5 répétitions) ni avec le nouveau : les trois scénarios faisaient déjà le même travail (une vérification par transaction). Hypothèse, **non démontrée** : bruit système sur votre machine (fréquence CPU, charge) combiné à l'ordre fixe des mesures. Le protocole a donc été corrigé (ordre aléatoire, médiane, aberrantes, contrôles) plutôt que les résultats ajustés ; si l'anomalie réapparaît, le programme affichera l'avertissement d'incohérence ou d'instabilité correspondant.
-
 
 ## Technologies
 
@@ -376,14 +396,14 @@ au prompt : sortie propre ; Ctrl+C pendant une opération longue : retour au men
 
 ### Visibilité des secrets (politique centralisée)
 
-| Élément | Affichage |
-|---|---|
-| Clés privées, graines Ed25519, scalaire secret, préfixe de nonce, nonces secrets | **masqués partout**, par défaut et en permanence |
-| Clés publiques, adresses, empreintes | visibles |
-| Saisie d'une clé privée importée | masquée (`getpass`), jamais réaffichée, jamais citée dans un message d'erreur |
+| Élément                                                                          | Affichage                                                                     |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Clés privées, graines Ed25519, scalaire secret, préfixe de nonce, nonces secrets | **masqués partout**, par défaut et en permanence                              |
+| Clés publiques, adresses, empreintes                                             | visibles                                                                      |
+| Saisie d'une clé privée importée                                                 | masquée (`getpass`), jamais réaffichée, jamais citée dans un message d'erreur |
 
 **Menu 6, entrée 1 (option 27) — « Afficher temporairement les clés privées »** : avertissement → confirmation explicite (taper `AFFICHER`)
-→ liste des secrets en mémoire (session A/B, comptes de la blockchain, secrets *fictifs* retrouvés par les démonstrations D)
+→ liste des secrets en mémoire (session A/B, comptes de la blockchain, secrets _fictifs_ retrouvés par les démonstrations D)
 → on choisit un secret ou « tous » → à la fin, retour au menu : « tous les secrets sont de nouveau masqués ». Il n'existe
 **aucun état global « secrets visibles »** : l'ancien mode DEBUG et la variable `CRYPTO_DEBUG` ont été supprimés
 (`CRYPTO_DEBUG` est ignorée, avec une note à l'écran). Les clés privées ne sont jamais dans un bloc, une transaction ni un
@@ -423,7 +443,7 @@ la courbe fausse, etc.) et vérifie que la suite de tests échoue à chaque fois
 python tools/mutation_test.py 2       # 2 processus en parallèle, 2 à 4 minutes
 ```
 
-Résultat obtenu : voir la section *Résultats de validation* ci-dessous.
+Résultat obtenu : voir la section _Résultats de validation_ ci-dessous.
 
 ## Benchmarks
 
@@ -443,14 +463,14 @@ signatures DER.
 Mesure réelle, complète, sur la machine de développement (machine virtuelle Linux, Python 3.13.18,
 `cryptography` 51.0.1, 30 répétitions from scratch / 1000 bibliothèque). **Vos chiffres seront différents** : seuls les ordres de grandeur comptent.
 
-| Implémentation | KeyGen (ms) | Signature (ms) | Vérif. (ms) | Clé publ. (o) | Signature (o) |
-|---|---:|---:|---:|---:|---:|
-| ECDSA from scratch | 0,549 | 0,613 | 1,770 | 33 | 64 (r‖s) |
-| ECDSA bibliothèque | 0,271 | 0,273 | 0,261 | 33 | 71 (DER) |
-| Ed25519 from scratch | 0,501 | 0,935 | 2,128 | 32 | 64 |
-| Ed25519 bibliothèque | 0,028 | 0,027 | 0,088 | 32 | 64 |
+| Implémentation       | KeyGen (ms) | Signature (ms) | Vérif. (ms) | Clé publ. (o) | Signature (o) |
+| -------------------- | ----------: | -------------: | ----------: | ------------: | ------------: |
+| ECDSA from scratch   |       0,549 |          0,613 |       1,770 |            33 |      64 (r‖s) |
+| ECDSA bibliothèque   |       0,271 |          0,273 |       0,261 |            33 |      71 (DER) |
+| Ed25519 from scratch |       0,501 |          0,935 |       2,128 |            32 |            64 |
+| Ed25519 bibliothèque |       0,028 |          0,027 |       0,088 |            32 |            64 |
 
-*Moyennes. Mesure faite après l'optimisation ; avant (coordonnées affines) ECDSA scratch valait ≈ 17,7 / 22,0 / 40,5 ms.*
+_Moyennes. Mesure faite après l'optimisation ; avant (coordonnées affines) ECDSA scratch valait ≈ 17,7 / 22,0 / 40,5 ms._
 
 **Interprétation.**
 
@@ -515,14 +535,12 @@ Mesure réelle, complète, sur la machine de développement (machine virtuelle L
 
 Résultats réellement obtenus pour cette version (Linux, Python 3.13.18) :
 
-| Vérification | Résultat |
-|---|---|
-| `python -m pytest` (suite complète) | **995 tests exécutés, 995 réussis, 0 échec** (359 dans `tests/`, 636 dans `tests_blockchain/`) |
-| `python tools/mutation_test.py` (A/B) | **46 mutants tués sur 48**. Les 2 survivants sont équivalents : n° 9 (point à l'infini, rattrapé en aval) et n° 30 (doublement jacobien avec y = 0 : la formule générale donne déjà Z = 0, donc l'infini) |
+| Vérification                                                    | Résultat                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `python -m pytest` (suite complète)                             | **995 tests exécutés, 995 réussis, 0 échec** (359 dans `tests/`, 636 dans `tests_blockchain/`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `python tools/mutation_test.py` (A/B)                           | **46 mutants tués sur 48**. Les 2 survivants sont équivalents : n° 9 (point à l'infini, rattrapé en aval) et n° 30 (doublement jacobien avec y = 0 : la formule générale donne déjà Z = 0, donc l'infini)                                                                                                                                                                                                                                                                                                                                                                                |
 | `python tools/mutation_test_blockchain.py` (C, D, E, interface) | **79 mutants tués sur 80** ; le survivant n° 33 (revalidation de la mempool sans copie d'état) est équivalent (`apply_transaction` ne modifie l'état qu'après tous ses contrôles). Les 80 mutants ont été lancés en une exécution (75 tués) ; les 4 mutants nouveaux restants ont été relancés après ajout de `test_cli_restructure.py` et `test_cli_curves.py` à la liste des tests de l'outil et tués. Un test de performance, sensible à la charge, peut « tuer » à tort un mutant quand plusieurs processus tournent en parallèle : relancer avec 1 processus pour un verdict fiable |
-| `python main.py` | lancement testé en sous-processus (stdin simulé, console non UTF-8) : menu, accès aux parties A–F, sortie propre, `--auto`, arguments invalides |
-| Option 6 / `compare_implementations()` | 15 contrôles de conformité sur 15 réussis |
-| Option 23 (profil complet) | exécutée ; résultats dans la partie E ci-dessus |
-| Installation dans un environnement virtuel vierge | voir le rapport de livraison |
-
-
+| `python main.py`                                                | lancement testé en sous-processus (stdin simulé, console non UTF-8) : menu, accès aux parties A–F, sortie propre, `--auto`, arguments invalides                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Option 6 / `compare_implementations()`                          | 15 contrôles de conformité sur 15 réussis                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Option 23 (profil complet)                                      | exécutée ; résultats dans la partie E ci-dessus                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Installation dans un environnement virtuel vierge               | voir le rapport de livraison                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
